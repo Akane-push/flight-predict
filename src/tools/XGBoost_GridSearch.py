@@ -40,28 +40,40 @@ class XGBGridSearch:
             transform="polars"
         )
 
-        self.x_train = self.encoding(self.x_train)
+        self.x_train = self.encoding(self.x_train, fit=True)
         self.x_test = self.encoding(self.x_test)
 
     # Converts columns to match the model
-    def encoding(self, df):
+    def encoding(self, df, fit=False):
         import polars.selectors as cs
         from sklearn.impute import SimpleImputer
 
         numerical_cols = df.select(cs.numeric()).columns
-        categorical_cols = df.select(cs.string()).columns
+        categorical_cols = sorted(df.select(cs.string()).columns)
 
-        imputer_numerical = SimpleImputer(strategy="median").set_output(transform="polars")
-        imputer_categorical = SimpleImputer(strategy="most_frequent").set_output(transform="polars")
+        if fit:
+            imputer_numerical = SimpleImputer(strategy="median").set_output(transform="polars")
+            imputer_categorical = SimpleImputer(strategy="most_frequent").set_output(
+                transform="polars"
+            )
 
-        train_numerical = imputer_numerical.fit_transform(df.select(numerical_cols))
+            train_numerical = imputer_numerical.fit_transform(df.select(numerical_cols))
 
-        train_categorical = df.select(sorted(categorical_cols))
-        train_categorical = imputer_categorical.fit_transform(train_categorical)
-        train_categorical = self.oe.fit_transform(train_categorical)
+            train_categorical = imputer_categorical.fit_transform(categorical_cols)
+            train_categorical = self.oe.fit_transform(train_categorical)
+
+        else:
+            train_numerical = imputer_numerical.transform(df.select(numerical_cols))
+
+            train_categorical = imputer_categorical.transform(categorical_cols)
+            train_categorical = self.oe.transform(train_categorical)
+
+        train_numerical.columns = numerical_cols
+        train_categorical.columns = categorical_cols
 
         df = self.pl.concat([train_numerical, train_categorical], how="horizontal")
-        df.select(sorted(df.columns))
+        df = df.select(sorted(df.columns))
+
         return df
 
     # Testing parameters using GridSearch
