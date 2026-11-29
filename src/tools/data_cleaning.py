@@ -68,6 +68,7 @@ class DataCleaning:
             suffix="_Dep",
         )
         df_flight = df_flight.sort(["Arrival_IATA", "Arr_Scheduled_DateTime"])
+        self.df_final = self.df_final.sort("Arr_Scheduled_DateTime")
         self.df_final = self.df_final.join_asof(
             df_weather,
             left_on="Arr_Scheduled_DateTime",
@@ -167,15 +168,18 @@ class DataCleaning:
         )  # Ajouter gestion chemin en fonction du service
         ordinal_encoder.set_output(transform="polars")
 
-        numerical_cols = self.df_final.select(cs.numeric()).columns
-        categorical_cols = self.df_final.select(cs.string()).columns
+        df = self.df_final.drop("Delay", strict=False)
 
-        df_cat_encoded = ordinal_encoder.transform(self.df_final.select(categorical_cols))
+        numerical_cols = df.select(cs.numeric()).columns
+        categorical_cols = sorted(df.select(cs.string()).columns)
+
+        df_cat_encoded = ordinal_encoder.transform(df.select(categorical_cols))
+        df_cat_encoded.columns = categorical_cols
 
         # self.df_final = self.df_final.drop(["Flight_Number"])
         self.encoded_df = pl.concat(
-            [self.df_final.select(numerical_cols), df_cat_encoded], how="horizontal"
-        ).select(sorted(self.df_final.columns))
+            [df.select(numerical_cols), df_cat_encoded], how="horizontal"
+        ).select(sorted(df.columns))
 
     def get_encoded(self, df_clean: pl.DataFrame):
         self.df_final = df_clean
