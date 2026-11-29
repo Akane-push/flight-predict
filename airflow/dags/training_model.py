@@ -10,7 +10,7 @@ from src.tools.XGBoost_GridSearch import XGBGridSearch
 @dag(
     dag_id="training_model",
     description="Launch training model",
-    schedule="0 2 * * 0",
+    schedule="0 4 * * MON",
     start_date=pendulum.datetime(2024, 5, 10, tz=pendulum.timezone("Europe/Paris")),
     catchup=False,
     max_active_runs=1,
