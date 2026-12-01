@@ -10,7 +10,7 @@ from src.tools.XGBoost_GridSearch import XGBGridSearch
 @dag(
     dag_id="training_model",
     description="Launch training model",
-    schedule="0 4 * * MON",
+    schedule="30 1 * * MON",
     start_date=pendulum.datetime(2024, 5, 10, tz=pendulum.timezone("Europe/Paris")),
     catchup=False,
     max_active_runs=1,
@@ -18,7 +18,7 @@ from src.tools.XGBoost_GridSearch import XGBGridSearch
         "retries": 3,
         "retry_delay": timedelta(minutes=19),
     },
-    tags=["model", "training"],
+    tags=["prod", "model", "training"],
     doc_md="""
     ### Training & Archiving Pipeline
     Archeving old flight and weather files

@@ -52,20 +52,20 @@ class XGBGridSearch:
         categorical_cols = sorted(df.select(cs.string()).columns)
 
         if fit:
-            imputer_numerical = SimpleImputer(strategy="median").set_output(transform="polars")
-            imputer_categorical = SimpleImputer(strategy="most_frequent").set_output(
+            self.imputer_numerical = SimpleImputer(strategy="median").set_output(transform="polars")
+            self.imputer_categorical = SimpleImputer(strategy="most_frequent").set_output(
                 transform="polars"
             )
 
-            train_numerical = imputer_numerical.fit_transform(df.select(numerical_cols))
+            train_numerical = self.imputer_numerical.fit_transform(df.select(numerical_cols))
 
-            train_categorical = imputer_categorical.fit_transform(categorical_cols)
+            train_categorical = self.imputer_categorical.fit_transform(categorical_cols)
             train_categorical = self.oe.fit_transform(train_categorical)
 
         else:
-            train_numerical = imputer_numerical.transform(df.select(numerical_cols))
+            train_numerical = self.imputer_numerical.transform(df.select(numerical_cols))
 
-            train_categorical = imputer_categorical.transform(categorical_cols)
+            train_categorical = self.imputer_categorical.transform(categorical_cols)
             train_categorical = self.oe.transform(train_categorical)
 
         train_numerical.columns = numerical_cols
@@ -121,6 +121,8 @@ class XGBGridSearch:
 
         dump(bst, os.path.join(save_dir, "md.joblib"))
         dump(self.oe, os.path.join(save_dir, "oe.joblib"))
+        dump(self.imputer_numerical, os.path.join(save_dir, "imputer_num.joblib"))
+        dump(self.imputer_categorical, os.path.join(save_dir, "imputer_cat.joblib"))
 
         print(f"Current Directory: {os.getcwd()}")
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+IFS=$'\n\t'
 
+git config --global --add safe.directory "${CI_PROJECT_DIR:?}"
 readonly ZERO_SHA="0000000000000000000000000000000000000000"
 
 if [[ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ]]; then

@@ -16,7 +16,7 @@ from src.extract_data.get_datas import GetDatas
         "retries": 3,
         "retry_delay": timedelta(minutes=5),
     },
-    tags=["test", "extract"],
+    tags=["prod", "extract"],
     doc_md="""
     Extract flight one time, change date before in script
     Use api-prod to run this dag

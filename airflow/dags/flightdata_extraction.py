@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 import pendulum
 from airflow.sdk import dag, task
+from airflow.timetables.interval import CronDataIntervalTimetable
 
 from src.extract_data.get_datas import GetDatas
 
@@ -9,7 +10,7 @@ from src.extract_data.get_datas import GetDatas
 @dag(
     dag_id="run_flight_extraction",
     description="A simple Extract pipeline",
-    schedule="0 */3 * * *",
+    schedule=CronDataIntervalTimetable("0 */3 * * *", timezone="Europe/Paris"),
     start_date=pendulum.datetime(2026, 5, 8, tz=pendulum.timezone("Europe/Paris")),
     catchup=False,
     max_active_runs=1,
@@ -17,7 +18,7 @@ from src.extract_data.get_datas import GetDatas
         "retries": 3,
         "retry_delay": timedelta(minutes=5),
     },
-    tags=["elt", "extract"],
+    tags=["prod", "elt", "extract"],
     doc_md="""
     Extract flight eatch 3 hours
     """,
