@@ -59,13 +59,13 @@ class XGBGridSearch:
 
             train_numerical = self.imputer_numerical.fit_transform(df.select(numerical_cols))
 
-            train_categorical = self.imputer_categorical.fit_transform(categorical_cols)
+            train_categorical = self.imputer_categorical.fit_transform(df.select(categorical_cols))
             train_categorical = self.oe.fit_transform(train_categorical)
 
         else:
             train_numerical = self.imputer_numerical.transform(df.select(numerical_cols))
 
-            train_categorical = self.imputer_categorical.transform(categorical_cols)
+            train_categorical = self.imputer_categorical.transform(df.select(categorical_cols))
             train_categorical = self.oe.transform(train_categorical)
 
         train_numerical.columns = numerical_cols
