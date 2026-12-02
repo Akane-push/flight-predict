@@ -1,6 +1,6 @@
 # Flight-predict
 
-Projet personnel de Data Engineering visant à concevoir une architecture de prédiction de retards de vols (Lufthansa, vols directs).
+Projet personnel visant à déployer un projet de prédiction de retards de vols (Lufthansa, vols directs) avec Docker, Kubernetes et Gitlab CI.
 
 Le dépôt GitHub est un miroir du projet principal hébergé sur [GitLab](https://gitlab.com/Akane-Push/flight-predict).
 
@@ -9,9 +9,14 @@ Le dépôt GitHub est un miroir du projet principal hébergé sur [GitLab](https
 - [Documentation pour le déploiement de Kubernetes](k3s/README.md)
 - Infrastructure as Code (Terraform + Ansible): [GitHub](https://github.com/Akane-push/terraform-flight-predict) - [GitLab](https://gitlab.com/Akane-Push/terraform-flight-predict)
 
+> [!NOTE]
+> **État de l'accès à l'API Lufthansa (décembre 2026)** : mon accès à l'API Lufthansa Developer est temporairement suspendu, dans l'attente d'une
+> validation de mon compte par l'équipe Lufthansa. L'extraction de nouvelles données de vols est donc en pause. Le reste du projet (orchestration,
+> CI/CD, Kubernetes, monitoring, infrastructure) n'en dépend pas : voir [Reproduire le projet](#reproduire-le-projet).
+
 ## Objectif
 
-Le système intègre un pipeline ELT orchestré par Airflow, un stockage au format Parquet et un modèle de machine learning, entraîné avec XGBoost. Les données seront consultables à l'aide d'une API FastAPI.
+Le système intègre un pipeline ELT orchestré par Airflow, un stockage au format Parquet et un modèle de machine learning, entraîné avec XGBoost (réglé avec scikit-learn). Les données seront consultables à l'aide d'une API FastAPI.
 
 ## Arborescence
 
@@ -30,10 +35,11 @@ flight-predict/
 │   └── apis/
 ├── monitoring/             # Config Prometheus, Grafana, StatsD
 ├── src/
-│   ├── api_tools/          # FastAPI: Exceptions communes, auth., rate limiting
+│   ├── api_tools/          # FastAPI: exceptions communes, auth., rate limiting
 │   ├── extract_data/       # Extraction vols / météo
+│   ├── lufthansa/          # Auth., client HTTP et erreurs typées de l'API Lufthansa
 │   ├── reference_data/     # Données de référence (aéroports, pays)
-│   └── tools/              # Nettoyage, ML (XGBoost), auth. lufthansa
+│   └── tools/              # Tâches Airflow (get_datas), nettoyage, ML
 ├── .gitlab-ci.yml
 ├── docker-compose.yaml
 └── pyproject.toml          # Poetry
@@ -62,9 +68,9 @@ flight-predict/
 
 ---
 
-## Prérequis
+## Reproduire le projet
 
-**Ce projet ne contient pas encore de Fake Datas.** Pour exécuter le code vous devez disposer de vos propres identifiants API.
+**Ce projet ne contient pas de Fake Datas.** Sans identifiants Lufthansa, la stack démarre mais reste vide. L'extraction météo dépend des vols déjà extraits (voir [l'architecture](docs/ARCHITECTURE.md)), donc aucune donnée n'est produite en aval.
 
 1.  **Compte Lufthansa Developer** : Une inscription est obligatoire pour obtenir les clés d'accès.
     -   Lien : [LufthansaAPI](https://developer.lufthansa.com/io-docs)
