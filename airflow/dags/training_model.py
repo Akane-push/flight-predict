@@ -16,7 +16,9 @@ from src.tools.XGBoost_GridSearch import XGBGridSearch
     max_active_runs=1,
     default_args={
         "retries": 3,
-        "retry_delay": timedelta(minutes=19),
+        "retry_delay": timedelta(minutes=5),
+        "retry_exponential_backoff": True,
+        "max_retry_delay": timedelta(minutes=15),
     },
     tags=["prod", "model", "training"],
     doc_md="""

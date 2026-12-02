@@ -15,6 +15,8 @@ from src.extract_data.get_datas import GetDatas
     default_args={
         "retries": 3,
         "retry_delay": timedelta(minutes=5),
+        "retry_exponential_backoff": True,
+        "max_retry_delay": timedelta(minutes=15),
     },
     tags=["prod", "extract"],
     doc_md="""
