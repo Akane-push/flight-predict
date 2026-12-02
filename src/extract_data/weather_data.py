@@ -1,28 +1,51 @@
 import os
 from datetime import datetime, timedelta
+from functools import cache, lru_cache
+from typing import Literal
 
 import openmeteo_requests
 import polars as pl
 import requests_cache
-from airflow.sdk.exceptions import AirflowSkipException
 from dotenv import load_dotenv
 from retry_requests import retry
 
+from src.extract_data.errors import FlightDataNotFoundError
+
 # Loading required files
-current_folder = os.path.dirname(__file__)
-path = os.path.join(current_folder, "..", "reference_data", "airports_references.parquet")
-df_IATA_refs = pl.read_parquet(path)
-
-load_dotenv()
-datas_path = os.getenv("EXTRACTED_PATH")
-pending_path = os.getenv("PENDING_PATH")
-
 filename_flight = "_flightdatas.parquet"
 
+
+@lru_cache(maxsize=1)
+def _airport_references() -> pl.DataFrame:
+    folder = os.path.dirname(__file__)
+    return pl.read_parquet(
+        os.path.join(folder, "..", "reference_data", "airports_references.parquet")
+    )
+
+
+def _extracted_path() -> str:
+    load_dotenv()
+    path = os.getenv("EXTRACTED_PATH")
+    if not path:
+        raise ValueError("EXTRACTED_PATH is not set")
+    return path
+
+
 # Open-Meteo config  ================================================
-cache_session = requests_cache.CachedSession(".cache", expire_after=-1)
-retry_session = retry(cache_session, retries=5, backoff_factor=0.2)
-openmeteo = openmeteo_requests.Client(session=retry_session)
+FORECAST_CACHE_TTL_SECONDS = 3600  # Open-Meteo refreshes forecasts several times a day
+
+# Past data never changes: cache forever. Forecasts do: short TTL.
+CACHE_POLICIES = {
+    "archive": (".cache_archive", -1),
+    "forecast": (".cache_forecast", FORECAST_CACHE_TTL_SECONDS),
+}
+
+
+@cache
+def _openmeteo_client(source: Literal["archive", "forecast"]) -> openmeteo_requests.Client:
+    cache_name, expire_after = CACHE_POLICIES[source]
+    cache_session = requests_cache.CachedSession(cache_name, expire_after=expire_after)
+    return openmeteo_requests.Client(session=retry(cache_session, retries=5, backoff_factor=0.2))
 
 
 class Weather:
@@ -45,14 +68,16 @@ class Weather:
 
         if datas_date <= threshold_date:
             self.url = "https://archive-api.open-meteo.com/v1/archive"
+            self.client = _openmeteo_client("archive")
         else:
             self.url = "https://api.open-meteo.com/v1/forecast"
+            self.client = _openmeteo_client("forecast")
 
         return self.openmeteo_extract()
 
     def extract_scheduled_weather(self, df_flights: pl.DataFrame):
         df_IATA = pl.concat([df_flights["Departure_IATA"], df_flights["Arrival_IATA"]])
-        self.liste_IATA = df_IATA.unique().to_list()
+        self.load_coordinates(df_IATA.unique().to_list())
 
         self.url = "https://api.open-meteo.com/v1/forecast"
         params = {
@@ -77,29 +102,30 @@ class Weather:
             "forecast_days": 1,
             "past_days": 1,
         }
-        self.responses = openmeteo.weather_api(self.url, params=params)
+        self.responses = _openmeteo_client("forecast").weather_api(self.url, params=params)
 
         return self.openmeteo_separate()
 
     # Extract IATA list, longitude and latitude  ================================================
-    def loading_datas(self):
-        if os.path.exists(self.file_path):
-            self.df_flight_list = pl.read_parquet(self.file_path)
-            df_IATA = pl.concat(
-                [self.df_flight_list["Departure_IATA"], self.df_flight_list["Arrival_IATA"]]
-            )
-            self.liste_IATA = df_IATA.unique().to_list()
+    def load_coordinates(self, iata_codes: list[str]) -> None:
+        references = _airport_references().filter(pl.col("Airport_IATA").is_in(iata_codes))
+        self.liste_IATA = references["Airport_IATA"].to_list()
+        self.df_IATA_l_L = references.drop(references.columns[:3])
 
-        else:
-            raise AirflowSkipException(f"[WARNING] No {self.file_name} file existing")
+    def flight_airports(self) -> list[str]:
+        file_path = os.path.join(_extracted_path(), self.date + filename_flight)
 
-        self.df_IATA_l_L = df_IATA_refs.filter(pl.col("Airport_IATA").is_in(self.liste_IATA))
-        self.df_IATA_l_L = self.df_IATA_l_L.drop(self.df_IATA_l_L.columns[:3])
-        return self.df_IATA_l_L
+        if not os.path.exists(file_path):
+            raise FlightDataNotFoundError(f"No {self.date + filename_flight} file existing")
+
+        flights = pl.read_parquet(file_path)
+        airports = pl.concat([flights["Departure_IATA"], flights["Arrival_IATA"]])
+
+        return airports.unique().to_list()
 
     # Generate data for extract_weather() output  ================================================
     def openmeteo_extract(self):
-        self.load_datas()
+        self.load_coordinates(self.flight_airports())
 
         params = {
             "latitude": self.df_IATA_l_L["Latitude"].to_list(),
@@ -125,15 +151,9 @@ class Weather:
             ],
             "timezone": "auto",
         }
-        self.responses = openmeteo.weather_api(self.url, params=params)
+        self.responses = self.client.weather_api(self.url, params=params)
 
         return self.openmeteo_separate()
-
-    # Load flight data file  ================================================
-    def load_datas(self):
-        self.file_name = self.date + filename_flight
-        self.file_path = os.path.join(datas_path, self.file_name)
-        return self.loading_datas()
 
     # Transform Open-Meteo data into a DataFrame  ================================================
     def openmeteo_separate(self):
@@ -175,7 +195,3 @@ class Weather:
 
             self.hourly_df = pl.concat([self.hourly_df, hourly_data])
         return self.hourly_df
-
-
-if __name__ == "__main__":
-    print(Weather("2026-03-30").extract_current_weather().head())

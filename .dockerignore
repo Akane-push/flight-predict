@@ -4,6 +4,7 @@
 **/*.pyo
 **/*.pyd
 *.egg-info/
+.cache*
 
 .pytest_cache/
 .ruff_cache/
@@ -27,3 +28,4 @@ dist/
 build/
 k3s/
 docs/
+tests/

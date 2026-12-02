@@ -2,9 +2,10 @@ import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from airflow.exceptions import AirflowFailException
+from airflow.exceptions import AirflowFailException, AirflowSkipException
 from dotenv import load_dotenv
 
+from src.extract_data.errors import FlightDataNotFoundError
 from src.extract_data.flight_data import LufthansaFly
 from src.extract_data.weather_data import Weather
 from src.lufthansa.errors import LufthansaAuthError
@@ -16,6 +17,8 @@ def translate_to_airflow_exceptions() -> Iterator[None]:
         yield
     except LufthansaAuthError as error:
         raise AirflowFailException(str(error)) from error
+    except FlightDataNotFoundError as error:
+        raise AirflowSkipException(str(error)) from error
 
 
 load_dotenv()
@@ -72,14 +75,11 @@ class GetDatas:
 
     # Generate the file for weather  ================================================
     def get_weather(self):
-        self.df_weather = Weather().extract_weather(self.date)
+        with translate_to_airflow_exceptions():
+            self.df_weather = Weather().extract_weather(self.date)
         self.save_weather()
 
     def save_weather(self):
-        if self.df_weather is None:
-            print("[WARNING] Can't generate weather file")
-            return
-
         name_data_file = self.date + filename_weather
         file_path = os.path.join(datas_path, name_data_file)
 
