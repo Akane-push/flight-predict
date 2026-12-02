@@ -29,3 +29,6 @@ build/
 k3s/
 docs/
 tests/
+
+# Secrets
+values.secret.yaml

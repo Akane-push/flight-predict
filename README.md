@@ -10,9 +10,15 @@ Le dépôt GitHub est un miroir du projet principal hébergé sur [GitLab](https
 - Infrastructure as Code (Terraform + Ansible): [GitHub](https://github.com/Akane-push/terraform-flight-predict) - [GitLab](https://gitlab.com/Akane-Push/terraform-flight-predict)
 
 > [!NOTE]
-> **État de l'accès à l'API Lufthansa (décembre 2026)** : mon accès à l'API Lufthansa Developer est temporairement suspendu, dans l'attente d'une
-> validation de mon compte par l'équipe Lufthansa. L'extraction de nouvelles données de vols est donc en pause. Le reste du projet (orchestration,
-> CI/CD, Kubernetes, monitoring, infrastructure) n'en dépend pas : voir [Reproduire le projet](#reproduire-le-projet).
+> **État de l'accès à l'API Lufthansa (décembre 2026)** : mon accès à l'API
+> Lufthansa Developer est temporairement suspendu, dans l'attente d'une
+> validation de mon compte par l'équipe Lufthansa. L'extraction de nouvelles
+> données de vols est donc en pause : les DAGs d'extraction échouent avec une
+> erreur explicite. Le déploiement de la stack (Airflow, monitoring) et
+> l'infrastructure n'en dépendent pas : voir
+> [Reproduire le projet](#reproduire-le-projet-en-docker-compose).
+> Le déploiement K3s demandent vos propres comptes (voir
+> [k3s/README.md](k3s/README.md)).
 
 ## Objectif
 
@@ -68,7 +74,7 @@ flight-predict/
 
 ---
 
-## Reproduire le projet
+## Reproduire le projet en Docker Compose
 
 **Ce projet ne contient pas de Fake Datas.** Sans identifiants Lufthansa, la stack démarre mais reste vide. L'extraction météo dépend des vols déjà extraits (voir [l'architecture](docs/ARCHITECTURE.md)), donc aucune donnée n'est produite en aval.
 
