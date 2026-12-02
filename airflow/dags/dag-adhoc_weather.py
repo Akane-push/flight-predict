@@ -3,7 +3,7 @@ from datetime import timedelta
 from airflow.sdk import dag, task
 from airflow.sdk.exceptions import AirflowFailException
 
-from src.extract_data.get_datas import GetDatas
+from src.tools.get_datas import GetDatas
 
 
 @dag(

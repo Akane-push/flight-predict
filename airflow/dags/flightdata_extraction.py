@@ -4,7 +4,7 @@ import pendulum
 from airflow.sdk import dag, task
 from airflow.timetables.interval import CronDataIntervalTimetable
 
-from src.extract_data.get_datas import GetDatas
+from src.tools.get_datas import GetDatas
 
 
 @dag(
