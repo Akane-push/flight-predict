@@ -1,10 +1,22 @@
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 
+from airflow.exceptions import AirflowFailException
 from dotenv import load_dotenv
 
 from src.extract_data.flight_data import LufthansaFly
 from src.extract_data.weather_data import Weather
-from src.tools.data_cleaning import DataCleaning as cl
+from src.lufthansa.errors import LufthansaAuthError
+
+
+@contextmanager
+def translate_to_airflow_exceptions() -> Iterator[None]:
+    try:
+        yield
+    except LufthansaAuthError as error:
+        raise AirflowFailException(str(error)) from error
+
 
 load_dotenv()
 datas_path = os.getenv("EXTRACTED_PATH")
@@ -20,7 +32,6 @@ class GetDatas:
     Outputs:
         - get_flights(self, time: str) : extract flight data for a given date and save it in a parquet file
         - get_weather(self) : extract weather data for a given date and save it in a parquet file
-        - get_scheduled_flights(self, time: str, PARAM: str, IATA: str) : (In progress)
     """
 
     def __init__(self, date: str):
@@ -38,7 +49,9 @@ class GetDatas:
         time = 'HH:MM'
         """
         date_time = self.date + "T" + time
-        self.df_flight_list = LufthansaFly(date_time).extract_flights()
+
+        with translate_to_airflow_exceptions():
+            self.df_flight_list = LufthansaFly(date_time).extract_flights()
 
         if self.df_flight_list.is_empty():
             print("[INFO] No available datas")
@@ -57,36 +70,6 @@ class GetDatas:
             self.df_flight_list.write_parquet(file_path)
             print(f"[INFO] Datas are available in the: {file_path} file !")
 
-    # Generate the files for scheduled flights  ================================================
-    def get_scheduled_flights(self, time: str, PARAM: str, IATA: str):
-        """
-        time = 'HH:MM'
-        """
-        date_time = self.date + "T" + time
-        df_flights = LufthansaFly(date_time).extract_scheduled_flights(PARAM, IATA)
-
-        if df_flights.is_empty():
-            print("[INFO] No available datas")
-            return
-
-        df_weather = Weather().extract_scheduled_weather(self.date, PARAM, IATA)
-
-        self.df_clean = cl().get_cleaned(df_flights, df_weather)
-
-        name_data_file = PARAM + "_" + IATA + "_" + self.date + filename_fids
-        file_path = os.path.join(datas_path, name_data_file)
-
-        if os.path.exists(file_path):
-            df_existant = self.pl.read_parquet(file_path)
-            df_final = self.pl.concat([df_existant, self.df_clean], how="vertical")
-            df_final = df_final.unique(subset=["Flight_Number"], keep="last")
-            df_final.write_parquet(file_path)
-            print(f"[INFO] Datas are added in the: {file_path} file !")
-
-        else:
-            self.df_clean.write_parquet(file_path)
-            print(f"[INFO] Datas are available in the: {file_path} file !")
-
     # Generate the file for weather  ================================================
     def get_weather(self):
         self.df_weather = Weather().extract_weather(self.date)
@@ -102,8 +85,3 @@ class GetDatas:
 
         self.df_weather.write_parquet(file_path)
         print(f"[INFO] Datas are available in the: {file_path} file !")
-
-
-if __name__ == "__main__":
-    GetDatas("2026-04-04").get_flights("15:00")
-    GetDatas("2026-04-04").get_archive_weather()

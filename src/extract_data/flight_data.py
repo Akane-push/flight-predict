@@ -3,9 +3,9 @@ import os
 import time
 
 import polars as pl
-import requests
 
-from src.tools.identification import LufthansaAPI
+from src.lufthansa.identification import LufthansaAPI
+from src.lufthansa.lufthansa_http import get_json
 
 # Loading required files
 current_folder = os.path.dirname(__file__)
@@ -32,10 +32,7 @@ class LufthansaFly:
         self.date = date
 
         self.api = LufthansaAPI()
-        if self.api.token is None:
-            self.token = self.api.get_token()
-        else:
-            self.token = self.api.token
+        self.token = self.api.token
         self.headers = {"Authorization": f"Bearer {self.token}"}
 
     # Get landed flights informations  ================================================
@@ -44,13 +41,8 @@ class LufthansaFly:
         df_flight_list = pl.DataFrame()
         collected_dfs = []
         for airport in airports_list:
-            data_json = (
-                requests.get(f"{url}/{airport}/{self.date}?limit=100", headers=self.headers)
-                .json()
-                .get("FlightInformation", {})
-                .get("Flights", {})
-                .get("Flight", [])
-            )
+            payload = get_json(f"{url}/{airport}/{self.date}?limit=100", self.headers)
+            data_json = payload.get("FlightInformation", {}).get("Flights", {}).get("Flight", [])
             filtered_json = self.flight_filter_generator(data_json)
             df_list = pl.from_dicts(self.row_iterator(filtered_json))
 
@@ -108,13 +100,8 @@ class LufthansaFly:
         """
         url = f"{self.api.url}/operations/customerflightinformation/{PARAM}"
 
-        data_json = (
-            requests.get(f"{url}/{IATA}/{self.date}?limit=100", headers=self.headers)
-            .json()
-            .get("FlightInformation", {})
-            .get("Flights", {})
-            .get("Flight", [])
-        )
+        payload = get_json(f"{url}/{IATA}/{self.date}?limit=100", self.headers)
+        data_json = payload.get("FlightInformation", {}).get("Flights", {}).get("Flight", [])
         filtered_json = self.flight_current_filter_generator(data_json)
         df_flights = pl.from_dicts(self.current_row_iterator(filtered_json))
 
@@ -153,7 +140,3 @@ class LufthansaFly:
                 "Arr_Scheduled_Time": arr_info.get("Scheduled", {}).get("Time"),
                 "Aircraft_Code": equip_info.get("AircraftCode"),
             }
-
-
-if __name__ == "__main__":
-    print(LufthansaFly().get_flights("2026-03-27T14:00"))
