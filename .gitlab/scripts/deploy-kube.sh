@@ -3,9 +3,13 @@ set -Eeuo pipefail
 IFS=$'\n\t'
 
 : "${IMAGE_TAG:?IMAGE_TAG is required}"
-: "${K3S_NODE_NAME:?K3S_NODE_NAME is required}"
 : "${K3S_HOST_PATH:?K3S_HOST_PATH is required}"
 : "${CI_COMMIT_BRANCH:?CI_COMMIT_BRANCH is required}"
+
+if [[ -z "${K3S_NODE_NAME:-}" ]]; then
+  K3S_NODE_NAME="$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')"
+fi
+: "${K3S_NODE_NAME:?K3S_NODE_NAME is empty and could not be read from the cluster}"
 
 readonly NAMESPACE="flight-project"
 
