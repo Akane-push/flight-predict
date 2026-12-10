@@ -41,6 +41,7 @@ polars = "*"
 fastapi = "*"
 httpx = "*"
 slowapi = "*"
+requests = "2.32.2"
 prometheus-fastapi-instrumentator = "*"
 pytest = "^9.2.0"
 
