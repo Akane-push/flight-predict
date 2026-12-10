@@ -139,14 +139,14 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "airflow_scheduler_heartbeat{container=\"statsd\"}",
+          "expr": "sum(rate(airflow_scheduler_heartbeat[$__rate_interval])) * 60",
           "interval": "",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Scheduler heartbeat",
+      "title": "Scheduler heartbeats per minute",
       "type": "stat"
     },
     {
@@ -158,7 +158,6 @@
         "defaults": {
           "links": [],
           "mappings": [],
-          "noValue": "0",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -269,7 +268,7 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "af_agg_dag_processing_total_parse_time{}",
+          "expr": "airflow_dag_processing_total_parse_time",
           "interval": "",
           "legendFormat": "",
           "range": true,
@@ -289,7 +288,6 @@
         "defaults": {
           "links": [],
           "mappings": [],
-          "noValue": "0",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -351,7 +349,6 @@
       "fieldConfig": {
         "defaults": {
           "mappings": [],
-          "noValue": "0",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -395,7 +392,7 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "airflow_ti_failures{airflow_id=~\"$airflow_id\", cluster=\"$cluster\"}",
+          "expr": "sum(airflow_ti_failures) or 0 * sum(airflow_scheduler_heartbeat)",
           "interval": "",
           "legendFormat": "",
           "range": true,
@@ -414,7 +411,6 @@
       "fieldConfig": {
         "defaults": {
           "mappings": [],
-          "noValue": "0",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -458,7 +454,7 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "airflow_ti_successes{}",
+          "expr": "sum(airflow_ti_successes) or 0 * sum(airflow_scheduler_heartbeat)",
           "interval": "",
           "legendFormat": "__auto",
           "range": true,
@@ -557,14 +553,14 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(airflow_operator_successes[1m]) * 60",
+          "expr": "rate(airflow_operator_successes{operator!=\"\"}[$__rate_interval]) * 60",
           "interval": "",
-          "legendFormat": "{{operator_name}}",
+          "legendFormat": "{{operator}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Operator success rate per minuite",
+      "title": "Operator success rate per minute",
       "type": "timeseries"
     },
     {
@@ -656,9 +652,9 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "airflow_ti_finish_test_bash_operator_bash_task_upstream_failed{}",
+          "expr": "rate(airflow_operator_failures{operator!=\"\"}[$__rate_interval]) * 60",
           "interval": "",
-          "legendFormat": "{{operator_name}}",
+          "legendFormat": "{{operator}}",
           "range": true,
           "refId": "A"
         }
@@ -674,7 +670,6 @@
       "fieldConfig": {
         "defaults": {
           "mappings": [],
-          "noValue": "0",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -717,7 +712,7 @@
             "type": "prometheus",
             "uid": "Prometheus"
           },
-          "expr": "af_agg_executor_queued_tasks{airflow_id=~\"$airflow_id\", cluster=\"$cluster\"}",
+          "expr": "airflow_executor_queued_tasks",
           "interval": "",
           "legendFormat": "",
           "refId": "A"
@@ -858,7 +853,6 @@
       "fieldConfig": {
         "defaults": {
           "mappings": [],
-          "noValue": "0",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -921,7 +915,6 @@
       "fieldConfig": {
         "defaults": {
           "mappings": [],
-          "noValue": "0",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -964,7 +957,7 @@
             "type": "prometheus",
             "uid": "Prometheus"
           },
-          "expr": "af_agg_executor_running_tasks{airflow_id=~\"$airflow_id\", cluster=\"$cluster\"}",
+          "expr": "airflow_executor_running_tasks",
           "interval": "",
           "legendFormat": "",
           "refId": "A"
@@ -1385,14 +1378,14 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "airflow_dagrun_dependency_check_test_bash_operator{}",
+          "expr": "airflow_dagrun_dependency_check * 1000",
           "interval": "",
-          "legendFormat": "{{dag_id}} p{{quantile}}",
+          "legendFormat": "p{{quantile}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "DAG run bash operator dependency check time",
+      "title": "DAG run dependency check time",
       "type": "timeseries"
     },
     {

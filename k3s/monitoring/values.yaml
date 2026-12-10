@@ -52,3 +52,20 @@ kubeStateMetrics:
 
 nodeExporter:
   enabled: true
+  operatingSystems:
+    aix:
+      enabled: false
+    darwin:
+      enabled: false
+
+kubeControllerManager:
+  enabled: false
+
+kubeScheduler:
+  enabled: false
+
+kubeProxy:
+  enabled: false
+
+kubeEtcd:
+  enabled: false

@@ -9,6 +9,7 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from src.api_tools.api_key_auth import verify_api_key
 from src.api_tools.api_rate_limiter import limiter, rate_limit_exceeded_handler
+from src.api_tools.metrics import LATENCY_BUCKETS
 
 # API init   ================================================
 app = FastAPI()
@@ -17,7 +18,7 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
 
-Instrumentator().instrument(app).expose(app)
+Instrumentator().instrument(app, latency_lowr_buckets=LATENCY_BUCKETS).expose(app)
 
 iata_path = resources.files("src.reference_data").joinpath("study_airport.json")
 

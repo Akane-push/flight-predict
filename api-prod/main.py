@@ -12,6 +12,7 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from src.api_tools.api_rate_limiter import limiter, rate_limit_exceeded_handler
 from src.api_tools.exception import validate_date_format, validate_time_format
+from src.api_tools.metrics import LATENCY_BUCKETS
 
 airflow_url = os.getenv("AIRFLOW_API_URL")
 dag_id_flight = "ad_hoc_flight"
@@ -39,7 +40,7 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
 
-Instrumentator().instrument(app).expose(app)
+Instrumentator().instrument(app, latency_lowr_buckets=LATENCY_BUCKETS).expose(app)
 
 # Connexion with Airflow API token   ================================================
 security = HTTPBearer()
