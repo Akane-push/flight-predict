@@ -24,7 +24,7 @@ apiServer:
     timeoutSeconds: 20
     failureThreshold: 5
   startupProbe:
-    failureThreshold: 6
+    failureThreshold: 30
     timeoutSeconds: 30
   resources:
     limits:
