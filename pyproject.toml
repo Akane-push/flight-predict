@@ -38,10 +38,15 @@ api = ["fastapi", "uvicorn", "httpx", "slowapi", "prometheus-fastapi-instrumenta
 
 [tool.poetry.group.dev.dependencies]
 polars = "*"
+pytest = "^9.2.0"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
