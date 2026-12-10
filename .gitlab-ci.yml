@@ -1,6 +1,7 @@
 stages:
   - security
   - quality
+  - unit-test
   - build
   - test
   - deploy-test
@@ -21,6 +22,7 @@ workflow:
 include:
   - local: ".gitlab/checks/gitleaks.yml"
   - local: ".gitlab/checks/lint.yml"
+  - local: ".gitlab/checks/unit-test.yml"
   - local: ".gitlab/pipelines/build.yml"
   - local: ".gitlab/pipelines/test.yml"
   - local: ".gitlab/pipelines/deploy.yml"

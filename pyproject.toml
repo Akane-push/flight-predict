@@ -38,6 +38,10 @@ api = ["fastapi", "uvicorn", "httpx", "slowapi", "prometheus-fastapi-instrumenta
 
 [tool.poetry.group.dev.dependencies]
 polars = "*"
+fastapi = "*"
+httpx = "*"
+slowapi = "*"
+prometheus-fastapi-instrumentator = "*"
 pytest = "^9.2.0"
 
 [build-system]

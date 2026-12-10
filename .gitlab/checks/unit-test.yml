@@ -1,0 +1,18 @@
+unit_tests:
+  extends: .lint_base
+  stage: unit-test
+  image: python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+  variables:
+    POETRY_VERSION: "2.3.4"
+  rules:
+    - when: on_success
+  before_script:
+    - pip install --no-cache-dir "poetry==$POETRY_VERSION"
+    - poetry install --only dev --no-root --no-interaction
+  script:
+    - poetry run pytest --junitxml=report.xml
+  artifacts:
+    reports:
+      junit: report.xml
+    expire_in: 1 week
+    when: always
