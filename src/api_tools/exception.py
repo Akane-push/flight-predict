@@ -11,8 +11,6 @@ def _matches_format(value: str, expected_format: str) -> bool:
         parsed = datetime.datetime.strptime(value, expected_format)
     except ValueError:
         return False
-    # strptime accepts "2026-1-5": the value must also be written exactly as expected,
-    # because it is used as is in the name of the extracted files.
     return parsed.strftime(expected_format) == value
 
 
