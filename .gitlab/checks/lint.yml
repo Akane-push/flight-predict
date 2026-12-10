@@ -14,7 +14,7 @@
 lint_python:
   extends: .lint_base
   image:
-    name: ghcr.io/astral-sh/ruff:0.17.6-alpine
+    name: ghcr.io/astral-sh/ruff:0.17.6-alpine@sha256:497205d67704b5a595a05778b48084e72a8cfa70e4f413f015d16ec17af41fd6
     entrypoint: [""]
   script:
     - ruff check . --output-format=gitlab --output-file=gl-code-quality-report.json --exit-zero
@@ -27,14 +27,14 @@ lint_python:
 
 hadolint:
   extends: .lint_base
-  image: hadolint/hadolint:v2.15.1-debian
+  image: hadolint/hadolint:v2.15.1-debian@sha256:9a3944b7fddcb947d1ffd90829ac1a6e5c30479223358f249d8b96c7d0019e27
   script:
     - hadolint --failure-threshold error airflow/Dockerfile api-prod/Dockerfile api-predict/Dockerfile
 
 helm-lint:
   extends: .lint_base
   image:
-    name: alpine/helm:3.11.1
+    name: alpine/helm:3.11.1@sha256:5c9c1df28b2da616287b9e13f2a8c670f7be015273cbd64e464df1bb5af545bd
     entrypoint: [""]
   script:
     - helm lint k3s/apis -f k3s/apis/values.yaml
@@ -43,7 +43,7 @@ helm-lint:
 shellcheck:
   extends: .lint_base
   image:
-    name: koalaman/shellcheck-alpine:v0.10.0
+    name: koalaman/shellcheck-alpine:v0.10.0@sha256:5921d946dac740cbeec2fb1c898747b6105e585130cc7f0602eec9a10f7ddb63
     entrypoint: [""]
   script:
     - shellcheck .gitlab/scripts/*.sh
