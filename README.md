@@ -29,7 +29,7 @@ Le système intègre un pipeline ELT orchestré par Airflow, un stockage au form
 ```text
 flight-predict/
 ├── .gitlab/
-│   ├── check/             # Checks qualité et sécurité (gitleaks, ruff, lint)
+│   ├── checks/            # Checks qualité et sécurité (gitleaks, lint, tests unitaires)
 │   └── pipelines/         # Modules CI/CD (build, tests d'image, déploiement)
 ├── airflow/
 │   └── dags/              # DAGs Airflow (extraction, entraînement modèle)
@@ -46,6 +46,7 @@ flight-predict/
 │   ├── lufthansa/          # Auth., client HTTP et erreurs typées de l'API Lufthansa
 │   ├── reference_data/     # Données de référence (aéroports, pays)
 │   └── tools/              # Tâches Airflow (get_datas), nettoyage, ML
+├── tests/                  # Tests unitaires des API (pytest, Airflow simulé)
 ├── .gitlab-ci.yml
 ├── docker-compose.yaml
 └── pyproject.toml          # Poetry
@@ -70,7 +71,7 @@ flight-predict/
 - [x] Pipeline CD
 - [x] Kubernetes
 - [x] Monitoring (Prometheus + Grafana)
-- [ ] Pipeline CI (Tests applicatifs)
+- [x] Pipeline CI (Tests applicatifs)
 
 ---
 
