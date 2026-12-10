@@ -24,7 +24,7 @@ apiServer:
     timeoutSeconds: 20
     failureThreshold: 5
   startupProbe:
-    failureThreshold: 12
+    failureThreshold: 6
     timeoutSeconds: 30
   resources:
     limits:
@@ -41,7 +41,7 @@ scheduler:
     timeoutSeconds: 30
     failureThreshold: 10
   startupProbe:
-    failureThreshold: 12
+    failureThreshold: 30
     timeoutSeconds: 30
   resources:
     limits:
