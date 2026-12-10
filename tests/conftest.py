@@ -1,7 +1,9 @@
 import importlib.util
+import json
 from pathlib import Path
 from types import ModuleType
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -34,3 +36,39 @@ def predict_main() -> ModuleType:
 def predict_client(predict_main, monkeypatch) -> TestClient:
     monkeypatch.setenv("API_KEY", "test-key")
     return TestClient(predict_main.app)
+
+
+class FakeAirflow:
+    """Answers like the Airflow API and records the DAG runs it receives."""
+
+    def __init__(self):
+        self.auth_status = 200
+        self.trigger_status = 200
+        self.error = None
+        self.dag_runs = []
+
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        if self.error:
+            raise self.error
+        if request.method == "GET":
+            return httpx.Response(self.auth_status, json={})
+        self.dag_runs.append((request.url.path, json.loads(request.content)["conf"]))
+        return httpx.Response(self.trigger_status, json={"state": "queued"})
+
+
+@pytest.fixture
+def fake_airflow() -> FakeAirflow:
+    return FakeAirflow()
+
+
+@pytest.fixture(scope="session")
+def prod_main() -> ModuleType:
+    return load_main("api-prod")
+
+
+@pytest.fixture
+def prod_client(prod_main, fake_airflow, monkeypatch) -> TestClient:
+    transport = httpx.MockTransport(fake_airflow.handle)
+    http_client = httpx.AsyncClient(transport=transport, base_url="http://airflow.test")
+    monkeypatch.setattr(prod_main, "http_client", http_client)
+    return TestClient(prod_main.app)
