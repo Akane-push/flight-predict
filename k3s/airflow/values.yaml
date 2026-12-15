@@ -52,9 +52,6 @@ images:
     tag: "latest"
     pullPolicy: "Always"
 
-imagePullSecrets:
-  - name: "gitlab-registry"
-
 
 # Airflow 3 Architecture ================================================
 webserver:

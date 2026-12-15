@@ -10,7 +10,6 @@ persistence:
 image:
   registry: registry.gitlab.com/akane-push/flight-predict
   tag: "latest"
-  pullSecret: gitlab-registry
 
 apiProd:
   name: api-prod

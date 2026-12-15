@@ -14,8 +14,6 @@ spec:
         app: {{ .Values.apiPredict.name }}
         version: {{ .Values.image.tag }}
     spec:
-      imagePullSecrets:
-        - name: {{ .Values.image.pullSecret }}
       containers:
       - name: {{ .Values.apiPredict.name }}
         image: {{ .Values.image.registry }}/api-predict:{{ .Values.image.tag }}

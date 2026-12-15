@@ -35,7 +35,7 @@ Le déploiement est automatisé par [`.gitlab/scripts/deploy-kube.sh`](../.gitla
 
 ## Limites de reproductibilité
 
-- **Images publiques** : les images sont construites par le pipeline GitLab et publiées sur le registry GitLab du projet, accessible sans authentification. Aucun secret de pull n'est nécessaire : les charts référencent un secret `gitlab-registry`, mais son absence ne provoque qu'un avertissement dans les événements du pod.
+- **Images publiques** : les images sont construites par le pipeline GitLab et publiées sur le registry GitLab du projet, accessible sans authentification. Aucun secret de pull n'est nécessaire, les charts n'en référencent aucun.
 - **Pipeline CI/CD** : il repose sur des runners auto-hébergés et des variables CI privées, il n'est donc pas rejouable tel quel. Le déploiement K3s, lui, ne demande que votre propre cluster et vos propres secrets.
 - **Stockage** : le PersistentVolume est local au nœud (cluster mono-nœud). Il est lié au nœud via `persistence.nodeName` et `persistence.hostPath`.
 - **Monitoring** : la configuration est fournie, mais elle n'a pas été validée sur cluster.

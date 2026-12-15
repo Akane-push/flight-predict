@@ -14,8 +14,6 @@ spec:
         app: {{ .Values.apiProd.name }}
         version: {{ .Values.image.tag }}
     spec:
-      imagePullSecrets:
-        - name: {{ .Values.image.pullSecret }}
       containers:
       - name: {{ .Values.apiProd.name }}
         image: {{ .Values.image.registry }}/api-prod:{{ .Values.image.tag }}
