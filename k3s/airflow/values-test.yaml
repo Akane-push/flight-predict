@@ -11,7 +11,7 @@ redis:
 postgresql:
   resources:
     limits:
-      cpu: "100m"
+      cpu: "500m"
       memory: "200Mi"
     requests:
       cpu: "50m"
@@ -28,7 +28,7 @@ apiServer:
     timeoutSeconds: 30
   resources:
     limits:
-      cpu: "200m"
+      cpu: "1"
       memory: "1Gi"
     requests:
       cpu: "50m"
@@ -45,10 +45,10 @@ scheduler:
     timeoutSeconds: 30
   resources:
     limits:
-      cpu: "200m"
-      memory: "1Gi"
+      cpu: "1"
+      memory: "1.2Gi"
     requests:
-      cpu: "50m"
+      cpu: "300m"
       memory: "512Mi"
 
 dagProcessor:
@@ -69,7 +69,7 @@ worker:
   replicas: 1
   resources:
     limits:
-      cpu: "200m"
+      cpu: "1"
       memory: "512Mi"
     requests:
       cpu: "50m"
