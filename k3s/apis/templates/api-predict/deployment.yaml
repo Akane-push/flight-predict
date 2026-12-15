@@ -12,7 +12,7 @@ spec:
     metadata:
       labels:
         app: {{ .Values.apiPredict.name }}
-        version: {{ .Values.image.tag }}
+        version: {{ .Values.image.tag | quote }}
     spec:
       containers:
       - name: {{ .Values.apiPredict.name }}

@@ -18,7 +18,7 @@ helm upgrade --install apis ./k3s/apis \
   -f k3s/apis/values.yaml \
   --set persistence.nodeName="${K3S_NODE_NAME}" \
   --set persistence.hostPath="${K3S_HOST_PATH}" \
-  --set image.tag="${IMAGE_TAG}" \
+  --set-string image.tag="${IMAGE_TAG}" \
   --rollback-on-failure --timeout 5m
 
 helm repo add apache-airflow https://airflow.apache.org
@@ -34,7 +34,7 @@ helm upgrade --install airflow apache-airflow/airflow \
   --version 1.22.0 \
   --namespace "${NAMESPACE}" \
   "${airflow_values[@]}" \
-  --set images.airflow.tag="${IMAGE_TAG}" \
+  --set-string images.airflow.tag="${IMAGE_TAG}" \
   --timeout 10m
 
 # Monitoring

@@ -117,7 +117,7 @@ helm upgrade --install apis ./k3s/apis \
   -f k3s/apis/values.yaml \
   --set persistence.nodeName=<nom-du-noeud> \
   --set persistence.hostPath=<chemin-sur-le-noeud> \
-  --set image.tag=<IMAGE_TAG> \
+  --set-string image.tag=<IMAGE_TAG> \
   --rollback-on-failure --timeout 5m
 
 # Airflow
@@ -128,7 +128,7 @@ helm upgrade --install airflow apache-airflow/airflow \
   --version 1.22.0 \
   --namespace flight-project \
   -f k3s/airflow/values.yaml \
-  --set images.airflow.tag=<IMAGE_TAG> \
+  --set-string images.airflow.tag=<IMAGE_TAG> \
   --timeout 10m
 
 # Monitoring (Prometheus + Grafana)
