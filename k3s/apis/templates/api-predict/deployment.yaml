@@ -29,6 +29,8 @@ spec:
           value: /app/archives
         - name: MODEL_PATH
           value: /app/output_model
+        - name: REFERENCE_PATH
+          value: /app/reference
         envFrom:
         - secretRef:
             name: {{ .Values.credentialsSecret }}
@@ -47,6 +49,10 @@ spec:
         - name: common-data
           mountPath: /app/output_model
           subPath: Model
+        - name: common-data
+          mountPath: /app/reference
+          subPath: Reference Datas
+          readOnly: true
       volumes:
         - name: common-data
           persistentVolumeClaim:

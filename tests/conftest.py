@@ -4,12 +4,35 @@ from pathlib import Path
 from types import ModuleType
 
 import httpx
+import polars as pl
 import pytest
 from fastapi.testclient import TestClient
 
 from src.api_tools.api_rate_limiter import limiter
+from src.reference_data.airport_references_location import AIRPORT_REFERENCES_FILE
 
 ROOT = Path(__file__).resolve().parents[1]
+
+AIRPORT_REFERENCES = pl.DataFrame(
+    {
+        "Airport_Name": ["Charles de Gaulle", "Frankfurt", "Anaa"],
+        "Country_Code": ["FR", "DE", "PF"],
+        "Country_Name": ["France", "Germany", "French Polynesia"],
+        "Latitude": [49.0128, 50.0333, -17.3525],
+        "Longitude": [2.55, 8.5706, -145.51],
+        "Airport_IATA": ["CDG", "FRA", "AAA"],  # AAA is not a studied airport
+    }
+)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def reference_path(tmp_path_factory):
+    """The real references are outside the repository: use a small synthetic copy."""
+    folder = tmp_path_factory.mktemp("reference")
+    AIRPORT_REFERENCES.write_parquet(folder / AIRPORT_REFERENCES_FILE)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("REFERENCE_PATH", str(folder))
+        yield folder
 
 
 def load_main(service: str) -> ModuleType:
@@ -28,7 +51,7 @@ def reset_rate_limits():
 
 
 @pytest.fixture(scope="session")
-def predict_main() -> ModuleType:
+def predict_main(reference_path) -> ModuleType:
     return load_main("api-predict")
 
 

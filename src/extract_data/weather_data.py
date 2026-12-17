@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from retry_requests import retry
 
 from src.extract_data.errors import FlightDataNotFoundError
+from src.reference_data.airport_references_location import airport_references_path
 
 # Loading required files
 filename_flight = "_flightdatas.parquet"
@@ -17,10 +18,7 @@ filename_flight = "_flightdatas.parquet"
 
 @lru_cache(maxsize=1)
 def _airport_references() -> pl.DataFrame:
-    folder = os.path.dirname(__file__)
-    return pl.read_parquet(
-        os.path.join(folder, "..", "reference_data", "airports_references.parquet")
-    )
+    return pl.read_parquet(airport_references_path())
 
 
 def _extracted_path() -> str:

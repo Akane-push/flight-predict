@@ -10,6 +10,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from src.api_tools.api_key_auth import verify_api_key
 from src.api_tools.api_rate_limiter import limiter, rate_limit_exceeded_handler
 from src.api_tools.metrics import LATENCY_BUCKETS
+from src.reference_data.airport_references_location import airport_references_path
 
 # API init   ================================================
 app = FastAPI()
@@ -25,9 +26,7 @@ iata_path = resources.files("src.reference_data").joinpath("study_airport.json")
 with iata_path.open("r", encoding="utf-8") as f:
     iata_list = json.load(f)
 
-df_airports = pl.read_parquet(
-    resources.files("src.reference_data").joinpath("airports_references.parquet")
-)
+df_airports = pl.read_parquet(airport_references_path())
 
 airports_list = df_airports.filter(pl.col("Airport_IATA").is_in(iata_list))
 

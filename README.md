@@ -44,7 +44,7 @@ flight-predict/
 │   ├── api_tools/          # FastAPI: exceptions communes, auth., rate limiting
 │   ├── extract_data/       # Extraction vols / météo
 │   ├── lufthansa/          # Auth., client HTTP et erreurs typées de l'API Lufthansa
-│   ├── reference_data/     # Données de référence (aéroports, pays)
+│   ├── reference_data/     # Données de référence (aéroports étudiés, pays)
 │   └── tools/              # Tâches Airflow (get_datas), nettoyage, ML
 ├── tests/                  # Tests unitaires des API (pytest, Airflow simulé)
 ├── .gitlab-ci.yml
@@ -116,6 +116,7 @@ EXTRACTED_PATH=./datas/extracted
 PENDING_PATH=./datas/pending
 ARCHIVES_PATH=./datas/archives
 MODEL_PATH=./datas/model
+REFERENCE_PATH=./datas/reference
 ```
 
 ## Ports (Docker Compose)

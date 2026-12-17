@@ -157,6 +157,9 @@ volumeMounts:
   - name: common-data
     mountPath: "/opt/airflow/output_model"
     subPath: "Model"
+  - name: common-data
+    mountPath: "/opt/airflow/reference"
+    subPath: "Reference Datas"
 
 
 # Env ================================================
@@ -180,6 +183,8 @@ env:
     value: "/opt/airflow/archives"
   - name: "MODEL_PATH"
     value: "/opt/airflow/output_model"
+  - name: "REFERENCE_PATH"
+    value: "/opt/airflow/reference"
 
 envFrom:
   - secretRef:

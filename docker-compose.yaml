@@ -22,6 +22,7 @@ x-airflow-common: &airflow-common
     - PENDING_PATH=/opt/airflow/pending
     - ARCHIVES_PATH=/opt/airflow/archives
     - MODEL_PATH=/opt/airflow/output_model
+    - REFERENCE_PATH=/opt/airflow/reference
     - AIRFLOW__METRICS__STATSD_ON=True
     - AIRFLOW__METRICS__STATSD_HOST=statsd-exporter
     - AIRFLOW__METRICS__STATSD_PORT=8125
@@ -35,6 +36,7 @@ x-airflow-common: &airflow-common
     - ${PENDING_PATH:-./datas/pending}:/opt/airflow/pending
     - ${ARCHIVES_PATH:-./datas/archives}:/opt/airflow/archives
     - ${MODEL_PATH:-./datas/model}:/opt/airflow/output_model
+    - ${REFERENCE_PATH:-./datas/reference}:/opt/airflow/reference
   user: "${AIRFLOW_UID:-50000}:${AIRFLOW_GID:-0}"
   networks:
   - airflow-network
@@ -175,9 +177,13 @@ services:
       dockerfile: ./api-predict/Dockerfile
     ports:
       - "8001:8001"
+    environment:
+      - REFERENCE_PATH=/app/reference
     env_file:
       - path: .env
         required: false
+    volumes:
+      - ${REFERENCE_PATH:-./datas/reference}:/app/reference:ro
     networks:
       - monitoring
 
