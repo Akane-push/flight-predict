@@ -3,6 +3,7 @@ from datetime import timedelta
 from airflow.sdk import dag, task
 from airflow.sdk.exceptions import AirflowFailException
 
+from src.reference_data.airport_references_location import airport_references_path
 from src.tools.get_datas import GetDatas
 
 
@@ -36,7 +37,7 @@ def Ad_Hoc():
 
         received_date = dag_run.conf.get("date_val")
 
-        extractor = GetDatas(received_date).get_weather()
+        extractor = GetDatas(received_date).get_weather(airport_references_path())
         return extractor
 
     extract_task()

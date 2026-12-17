@@ -1,6 +1,7 @@
 import os
 from datetime import datetime, timedelta
-from functools import cache, lru_cache
+from functools import cache
+from pathlib import Path
 from typing import Literal
 
 import openmeteo_requests
@@ -10,15 +11,9 @@ from dotenv import load_dotenv
 from retry_requests import retry
 
 from src.extract_data.errors import FlightDataNotFoundError
-from src.reference_data.airport_references_location import airport_references_path
 
 # Loading required files
 filename_flight = "_flightdatas.parquet"
-
-
-@lru_cache(maxsize=1)
-def _airport_references() -> pl.DataFrame:
-    return pl.read_parquet(airport_references_path())
 
 
 def _extracted_path() -> str:
@@ -53,6 +48,9 @@ class Weather:
         - extract_weather(date: str) : extract weather data for a given date
         - extract_scheduled_weather(df_flights: pl.DataFrame) : extract weather for all flights in a dataframe
     """
+
+    def __init__(self, airport_references_path: Path):
+        self.airport_references_path = airport_references_path
 
     # Outputs  ================================================
     def extract_weather(self, date: str):
@@ -106,7 +104,9 @@ class Weather:
 
     # Extract IATA list, longitude and latitude  ================================================
     def load_coordinates(self, iata_codes: list[str]) -> None:
-        references = _airport_references().filter(pl.col("Airport_IATA").is_in(iata_codes))
+        references = pl.read_parquet(self.airport_references_path).filter(
+            pl.col("Airport_IATA").is_in(iata_codes)
+        )
         self.liste_IATA = references["Airport_IATA"].to_list()
         self.df_IATA_l_L = references.drop(references.columns[:3])
 

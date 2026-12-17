@@ -4,6 +4,7 @@ import pendulum
 from airflow.sdk import dag, task
 from airflow.timetables.interval import CronDataIntervalTimetable
 
+from src.reference_data.airport_references_location import airport_references_path
 from src.tools.get_datas import GetDatas
 
 
@@ -30,7 +31,7 @@ def extractor():
     @task(task_id="extract_weather_archive")
     def run_extraction(data_interval_start=None):
         target = data_interval_start.in_timezone("Europe/Paris").to_date_string()
-        extractor = GetDatas(target).get_weather()
+        extractor = GetDatas(target).get_weather(airport_references_path())
         return extractor
 
     run_extraction()

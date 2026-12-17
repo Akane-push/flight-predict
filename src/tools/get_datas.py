@@ -1,6 +1,7 @@
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 
 from airflow.exceptions import AirflowFailException, AirflowSkipException
 from dotenv import load_dotenv
@@ -74,9 +75,9 @@ class GetDatas:
             print(f"[INFO] Datas are available in the: {file_path} file !")
 
     # Generate the file for weather  ================================================
-    def get_weather(self):
+    def get_weather(self, airport_references_path: Path):
         with translate_to_airflow_exceptions():
-            self.df_weather = Weather().extract_weather(self.date)
+            self.df_weather = Weather(airport_references_path).extract_weather(self.date)
         self.save_weather()
 
     def save_weather(self):
