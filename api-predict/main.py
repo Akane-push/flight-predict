@@ -2,7 +2,7 @@ import json
 from importlib import resources
 
 import polars as pl
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from prometheus_fastapi_instrumentator import Instrumentator
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
@@ -26,11 +26,14 @@ iata_path = resources.files("src.reference_data").joinpath("study_airport.json")
 with iata_path.open("r", encoding="utf-8") as f:
     iata_list = json.load(f)
 
-df_airports = pl.read_parquet(airport_references_path())
-
-airports_list = df_airports.filter(pl.col("Airport_IATA").is_in(iata_list))
-
 
 @app.get("/available_airports")
 def get_items(request: Request, api_key: str = Depends(verify_api_key)):
-    return airports_list.to_dicts()
+    # Read per request: the file lives outside the image and is created by the first refresh.
+    try:
+        df_airports = pl.read_parquet(airport_references_path())
+    except FileNotFoundError as error:
+        raise HTTPException(
+            status_code=503, detail="Airport references not available yet"
+        ) from error
+    return df_airports.filter(pl.col("Airport_IATA").is_in(iata_list)).to_dicts()

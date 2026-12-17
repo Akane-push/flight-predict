@@ -11,6 +11,14 @@ def test_returns_only_studied_airports(predict_client, predict_main):
     assert all(airport["Airport_IATA"] in predict_main.iata_list for airport in airports)
 
 
+def test_answers_503_until_the_references_exist(predict_client, monkeypatch, tmp_path):
+    monkeypatch.setenv("REFERENCE_PATH", str(tmp_path))
+
+    response = predict_client.get(URL, headers=VALID_HEADERS)
+
+    assert response.status_code == 503
+
+
 def test_rejects_missing_api_key(predict_client):
     response = predict_client.get(URL)
 
